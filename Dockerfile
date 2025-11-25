@@ -4,6 +4,10 @@ FROM python:3.12-slim
 # Set working directory
 WORKDIR /app
 
+# Set environment variables for better curl_cffi compilation
+ENV CURL_CFFI_SKIP_SSL_VERIFY=0
+ENV PYTHONUNBUFFERED=1
+
 # Install system dependencies (including curl_cffi requirements)
 RUN apt-get update && apt-get install -y \
     build-essential \
@@ -12,7 +16,13 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     libffi-dev \
     pkg-config \
+    cmake \
+    git \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Update CA certificates
+RUN update-ca-certificates
 
 # Copy requirements first for better caching
 COPY requirements.txt .
